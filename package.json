@@ -1,0 +1,20 @@
+{
+  "name": "tcpa-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Phone lookup UI backed by tcpa.tools public API with Turnstile solving",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

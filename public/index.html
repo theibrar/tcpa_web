@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TCPA Phone Lookup</title>
+  <style>
+    :root { --bg: #0f172a; --fg: #e2e8f0; --accent: #38bdf8; --muted: #94a3b8; --card: #1e293b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--fg);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .card {
+      width: 100%; max-width: 720px; background: var(--card);
+      border-radius: 14px; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.sub { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    .row { display: flex; gap: 10px; }
+    input[type=tel] {
+      flex: 1; padding: 12px 14px; font-size: 16px; border-radius: 8px;
+      border: 1px solid #334155; background: #0b1220; color: var(--fg);
+    }
+    input[type=tel]:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    button {
+      padding: 12px 22px; font-size: 16px; font-weight: 600; border: 0;
+      border-radius: 8px; background: var(--accent); color: #0f172a; cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #status { margin-top: 16px; font-size: 14px; color: var(--muted); }
+    pre {
+      margin-top: 16px; padding: 14px; border-radius: 8px; background: #0b1220;
+      color: #cbd5e1; overflow: auto; max-height: 420px; font-size: 13px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .err { color: #f87171; }
+    .ok  { color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>TCPA Phone Lookup</h1>
+    <p class="sub">Enter a 10-digit US number. Each lookup solves one Turnstile challenge (~10–30 s).</p>
+    <form id="f" class="row" autocomplete="off">
+      <input id="phone" type="tel" inputmode="numeric" maxlength="14"
+             placeholder="2125559999" required />
+      <button id="btn" type="submit">Search</button>
+    </form>
+    <div id="status"></div>
+    <pre id="out" hidden></pre>
+  </div>
+
+  <script>
+    const form = document.getElementById('f');
+    const phoneEl = document.getElementById('phone');
+    const btn = document.getElementById('btn');
+    const statusEl = document.getElementById('status');
+    const outEl = document.getElementById('out');
+
+    phoneEl.addEventListener('input', () => {
+      phoneEl.value = phoneEl.value.replace(/\D/g, '').slice(0, 10);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = phoneEl.value.replace(/\D/g, '');
+      if (phone.length !== 10) {
+        statusEl.textContent = 'Please enter exactly 10 digits.';
+        statusEl.className = 'err';
+        return;
+      }
+
+      btn.disabled = true;
+      outEl.hidden = true;
+      statusEl.className = '';
+      statusEl.textContent = 'Solving CAPTCHA, then querying… (10–30 s)';
+
+      try {
+        const r = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ phone }),
+        });
+        const data = await r.json();
+        statusEl.textContent = r.ok ? 'Done.' : `Request failed (${r.status}).`;
+        statusEl.className = r.ok ? 'ok' : 'err';
+        outEl.hidden = false;
+        outEl.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        statusEl.textContent = 'Network error: ' + err.message;
+        statusEl.className = 'err';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
