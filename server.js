@@ -76,7 +76,7 @@ app.post('/api/search', limiter, async (req, res) => {
 
     const response = await axios.post(
       API_URL,
-      { numbers: [phone] },
+      { phoneNumber: Number(phone) },
       {
         headers: {
           apikey: TCPA_API_KEY,
@@ -85,8 +85,9 @@ app.post('/api/search', limiter, async (req, res) => {
           Referer: 'https://tcpa.tools/',
           'Content-Type': 'application/json',
           'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
-            '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ' +
+            'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 ' +
+            'Mobile/15E148 Safari/604.1',
         },
         timeout: 30000,
       }
